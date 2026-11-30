@@ -10,9 +10,14 @@ $res  = Join-Path $root "res"
 $bin  = Join-Path $root "bin"
 $obj  = Join-Path $root "obj"
 
-foreach ($dir in @($src, $res, $bin, $obj)) {
+foreach ($dir in @($src, $res)) {
     if (-not (Test-Path $dir)) {
         throw "Expected directory is missing: $dir"
+    }
+}
+foreach ($dir in @($bin, $obj)) {
+    if (-not (Test-Path $dir)) {
+        New-Item -ItemType Directory -Path $dir | Out-Null
     }
 }
 
