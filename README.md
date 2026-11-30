@@ -60,6 +60,10 @@ Network failures show a retrying status instead of crashing the UI.
 | Click / Space | Fetch a new cat now |
 | Wait 30s | Automatic fresh cat |
 
+## Signing
+
+Release builds are intended to be signed through the free SignPath Foundation program for open-source projects. See `CODE_SIGNING.md` for the signing policy and application details.
+
 ## License
 
 GPL-3.0-or-later. See `LICENSE`. Cat photos come from `api.garythe.cat` and `rory.cat`; Rory images are CC BY 4.0.
