@@ -57,7 +57,7 @@ Write-Host "==> Compiling C sources"
     "/Fe:$(Join-Path $bin 'kitties.exe')" `
     /link /SUBSYSTEM:WINDOWS `
           (Join-Path $obj "app.res") `
-          user32.lib gdi32.lib winhttp.lib windowscodecs.lib comctl32.lib
+          user32.lib gdi32.lib winhttp.lib windowscodecs.lib comctl32.lib ole32.lib
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
 
 Write-Host "==> Built $(Join-Path $bin 'kitties.exe')"
