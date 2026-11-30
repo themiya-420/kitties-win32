@@ -60,4 +60,50 @@ Write-Host "==> Compiling C sources"
           user32.lib gdi32.lib winhttp.lib windowscodecs.lib comctl32.lib ole32.lib
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
 
-Write-Host "==> Built $(Join-Path $bin 'kitties.exe')"
+$exe = Join-Path $bin "kitties.exe"
+$certBase64 = $env:SIGNING_CERT_BASE64
+$certPassword = $env:SIGNING_CERT_PASSWORD
+
+if ($certBase64 -and $certPassword) {
+    Write-Host "==> Signing executable"
+    $pfx = Join-Path $obj "signing.pfx"
+    try {
+        [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($certBase64.Trim()))
+
+        $signtool = Get-Command signtool.exe -ErrorAction SilentlyContinue
+        if ($signtool) {
+            $signtoolExe = $signtool.Source
+        } else {
+            $kitRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin"
+            $signtoolExe = Get-ChildItem -Path $kitRoot -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match "\\x64\\" } |
+                Select-Object -First 1 -ExpandProperty FullName
+            if (-not $signtoolExe) {
+                $signtoolExe = Get-ChildItem -Path $kitRoot -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+                    Select-Object -First 1 -ExpandProperty FullName
+            }
+        }
+        if (-not $signtoolExe) {
+            throw "signtool.exe not found; install the Windows SDK"
+        }
+
+        $signArgs = @("sign", "/nologo", "/f", $pfx, "/fd", "SHA256",
+                      "/tr", "http://timestamp.digicert.com", "/td", "SHA256")
+        if ($certPassword) {
+            $signArgs += @("/p", $certPassword)
+        }
+        & $signtoolExe @signArgs $exe
+        if ($LASTEXITCODE -ne 0) { throw "Signing failed" }
+
+        & $signtoolExe verify /pa $exe
+        if ($LASTEXITCODE -ne 0) { throw "Signature verification failed" }
+    } finally {
+        if (Test-Path $pfx) {
+            Remove-Item $pfx -Force
+        }
+    }
+} else {
+    Write-Host "==> Skipping signing (no SIGNING_CERT_BASE64/SIGNING_CERT_PASSWORD)"
+}
+
+Write-Host "==> Built $exe"

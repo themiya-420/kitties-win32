@@ -23,6 +23,9 @@ jobs:
       - name: Build
         shell: pwsh
         run: ./build.ps1 -Configuration Release
+        env:
+          SIGNING_CERT_BASE64: ${{ secrets.SIGNING_CERT_BASE64 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
 
       - name: Upload executable
         uses: actions/upload-artifact@v4

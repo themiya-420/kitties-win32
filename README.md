@@ -62,7 +62,14 @@ Network failures show a retrying status instead of crashing the UI.
 
 ## Signing
 
-Release builds are intended to be signed through the free SignPath Foundation program for open-source projects. See `CODE_SIGNING.md` for the signing policy and application details.
+`signtool.exe` is free (it ships with the Windows SDK), but it only applies a certificate — the certificate itself must come from a trusted CA or the free SignPath Foundation program for open-source projects. See `CODE_SIGNING.md` for the signing policy.
+
+`build.ps1` signs automatically when these repository secrets are set:
+
+- `SIGNING_CERT_BASE64` — base64-encoded `.pfx`
+- `SIGNING_CERT_PASSWORD` — PFX password
+
+A self-signed certificate is not trusted by Windows and will not remove SmartScreen warnings.
 
 ## License
 
