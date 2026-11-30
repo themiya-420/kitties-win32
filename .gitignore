@@ -1,0 +1,24 @@
+# Build output
+/bin/
+/obj/
+*.obj
+*.res
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# Visual Studio / MSVC leftovers
+.vs/
+*.suo
+*.user
+*.VC.db
+*.VC.VC.opendb
+
+# OS junk
+Thumbs.db
+desktop.ini
+
+# GitHub Actions local artifacts
+*.zip
