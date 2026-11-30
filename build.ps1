@@ -36,15 +36,21 @@ Write-Host "==> Compiling resources"
 & $rc.Source /nologo /fo (Join-Path $obj "app.res") (Join-Path $res "app.rc")
 if ($LASTEXITCODE -ne 0) { throw "Resource compilation failed" }
 
-$optimization = if ($Configuration -eq "Debug") { "/Od /Zi" } else { "/O2" }
-$define       = if ($Configuration -eq "Debug") { "/D_DEBUG" } else { "/DNDEBUG" }
+$sources = @(Get-ChildItem -Path $src -Filter *.c | ForEach-Object { $_.FullName })
+if ($sources.Count -eq 0) {
+    throw "No C sources found in $src"
+}
+
+$optimization = if ($Configuration -eq "Debug") { @("/Od", "/Zi") } else { @("/O2") }
+$define       = if ($Configuration -eq "Debug") { @("/D_DEBUG") } else { @("/DNDEBUG") }
 
 Write-Host "==> Compiling C sources"
-& $cl.Source /nologo /TC /W4 $optimization $define `
+& $cl.Source /nologo /TC /W4 @optimization @define `
     /DUNICODE /D_UNICODE /DWIN32 /D_WINDOWS /D_CRT_SECURE_NO_WARNINGS `
-    (Join-Path $src "*.c") `
+    /I (Join-Path $root "res") `
+    @sources `
     (Join-Path $obj "app.res") `
-    /Fe:(Join-Path $bin "kitties.exe") `
+    "/Fe:$(Join-Path $bin 'kitties.exe')" `
     /link /SUBSYSTEM:WINDOWS `
           user32.lib gdi32.lib winhttp.lib windowscodecs.lib comctl32.lib
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
