@@ -109,6 +109,8 @@ void image_draw(HDC hdc, const RECT *client, const DecodedImage *image)
     int cw, ch, iw, ih;
     double scale;
     int w, h, x, y;
+    int old_mode;
+    POINT old_org;
     RECT target;
 
     if (!hdc || !client || !image || !image->bitmap) {
@@ -136,8 +138,21 @@ void image_draw(HDC hdc, const RECT *client, const DecodedImage *image)
     target.top = y;
     target.right = x + w;
     target.bottom = y + h;
+
+    /*
+     * Default BLACKONWHITE stretching causes visible aliasing/color noise
+     * when large photos are downscaled to the window. HALFTONE averages
+     * source pixels instead, which is much closer to the original image.
+     */
+    old_mode = GetStretchBltMode(hdc);
+    SetStretchBltMode(hdc, HALFTONE);
+    SetBrushOrgEx(hdc, 0, 0, &old_org);
+
     StretchBlt(hdc, target.left, target.top, w, h,
                source, 0, 0, iw, ih, SRCCOPY);
+
+    SetBrushOrgEx(hdc, old_org.x, old_org.y, NULL);
+    SetStretchBltMode(hdc, old_mode);
 
     SelectObject(source, old);
     DeleteDC(source);

@@ -48,7 +48,7 @@ Run from a **Developer Command Prompt for VS 2022**, or after `vcvars64.bat`.
    - Gary family: `GET https://api.garythe.cat/<cat>` → `number` → `https://cdn.garythe.cat/<cat>/<cat><id>.jpg`.
    - Rory: `GET https://rory.cat/purr` → `id` → `GET /purr/<id>` → final image URL.
 4. The worker posts the downloaded bytes back to the window with `WM_FETCH_DONE`.
-5. `image_decode()` uses WIC to convert the image to 32-bpp BGRA into a DIB section; `image_draw()` stretch-blits it aspect-preserving into the client area.
+5. `image_decode()` uses WIC to convert the image to 32-bpp BGRA into a DIB section; `image_draw()` stretch-blits it aspect-preserving into the client area using `HALFTONE` filtering so downscaled photos stay clean instead of grainy.
 6. The timer decrements the countdown; at zero it starts another fetch. Each successful fetch resets the countdown to 30 seconds.
 
 Network failures show a retrying status instead of crashing the UI.
